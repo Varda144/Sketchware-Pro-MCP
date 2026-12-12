@@ -21,7 +21,7 @@ Package: `pro.sketchware.mcp.server`
 | Protocol version | `2025-06-18` (default) | `McpServer.DEFAULT_PROTOCOL_VERSION` |
 | Accepted versions | `2024-11-05`, `2025-03-26`, `2025-06-18`, `2025-11-25` | `McpServer.SUPPORTED_PROTOCOL_VERSIONS` |
 | Content type | `application/json` | `McpHttpServer` |
-| Streaming | **Not supported** (no SSE; one JSON response per POST) | `GET /mcp` returns `405` |
+| Streamable HTTP | **Supported, JSON-response mode**: one JSON response per POST; no server-initiated SSE stream | `McpHttpServer` |
 | Sessions | **Stateless**: no `Mcp-Session-Id` header is issued or required | `McpHttpServer`, `McpServer` |
 
 `GET /mcp` is rejected with `405 Method Not Allowed`; only `POST /mcp` carries JSON-RPC.
