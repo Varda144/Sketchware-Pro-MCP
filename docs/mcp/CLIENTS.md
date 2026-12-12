@@ -31,6 +31,74 @@ The settings screen shows the exact endpoint to copy.
 
 ---
 
+## Google Antigravity
+
+Antigravity remote MCP entries must use the `mcpServers` root object and the
+`serverUrl` property. Do not use the legacy `httpUrl` or `sseUrl` fields.
+Sketchware Pro returns ordinary JSON responses to Streamable HTTP POST requests;
+it does not open a persistent SSE stream. A `GET /mcp` request returns 405 because
+the optional server-to-client SSE stream is not offered.
+
+For Antigravity running on the **same Android device** as Sketchware Pro (including
+Termux/proot Linux on that device), use loopback:
+
+```json
+{
+  "mcpServers": {
+    "sketchware-pro": {
+      "serverUrl": "http://127.0.0.1:8765/mcp",
+      "headers": {
+        "Authorization": "Bearer <token>"
+      },
+      "timeoutSeconds": 300
+    }
+  }
+}
+```
+
+If no token is configured in Sketchware Pro while the server is bound to loopback,
+remove the entire `headers` object. Do not put a placeholder token in the live
+configuration.
+
+For Antigravity running on a **different computer**, first enable LAN access in
+Sketchware Pro, generate/copy its MCP token, and replace the URL host with the
+phone's actual Wi-Fi/LAN IPv4 address (not the router/gateway address and not
+`0.0.0.0`):
+
+```json
+{
+  "mcpServers": {
+    "sketchware-pro": {
+      "serverUrl": "http://<PHONE_LAN_IP>:8765/mcp",
+      "headers": {
+        "Authorization": "Bearer <TOKEN_COPIED_FROM_SKETCHWARE>"
+      },
+      "timeoutSeconds": 300
+    }
+  }
+}
+```
+
+The config file is `~/.gemini/config/mcp_config.json` on Linux. Keep the existing
+`mcpServers` entries and add/merge this server rather than replacing unrelated
+servers. After saving, use Antigravity's **… → MCP Servers → Refresh/Reconnect**.
+Check the server logs in Sketchware Pro and Antigravity's MCP connection details.
+
+Before troubleshooting tool discovery, verify the host and server independently:
+
+```bash
+curl -i http://127.0.0.1:8765/health
+```
+
+A running server returns HTTP 200 and JSON with `"status":"ok"`. If this fails,
+start the MCP server in Sketchware Pro and confirm the port. If it succeeds but
+Antigravity still shows no tools, verify that the config entry uses `serverUrl`,
+the root key is `mcpServers`, and the bearer token matches the current token in
+Sketchware Pro. A stale token returns HTTP 401; a wrong host/port usually refuses
+the connection or times out.
+
+---
+
 ## OpenCode
 
 `opencode.json` (project root or `~/.config/opencode/opencode.json`):
