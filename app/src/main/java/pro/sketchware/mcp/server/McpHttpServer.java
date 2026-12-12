@@ -231,7 +231,7 @@ public final class McpHttpServer {
             Map<String, String> extra = corsHeaders(origin, false);
             extra.put("Allow", "POST, OPTIONS");
             send(output, 405, "application/json",
-                    jsonError("Use POST /mcp for JSON-RPC; streaming responses are not supported"),
+                    jsonError("Use POST /mcp for JSON-RPC. This server does not provide the optional GET SSE stream."),
                     extra);
             return;
         }
